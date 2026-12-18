@@ -1,0 +1,120 @@
+// Each skill follows the rescue with the same index. First answer is correct before shuffling.
+// A string answer is typed. $ stands for the current practice name.
+const skillCards=[
+ ['Launching apps','Find and open your camp mail.',
+ 'Open menu|Find Apps|Read Mail',
+ 'Super + Space → Omarchy menu|Apps → Search for a tool|Mail → Inbox',
+ ['Which tool helps you find and open apps?',['Launcher','Wallpaper','Trash'],'A launcher lists the tools you can open.'],
+ ['Which on-screen keys open the Omarchy menu?',['Super + Space','Super + W','Super + F'],'Space opens the menu when paired with Super.'],
+ ['Which key finishes Super + Alt + ___ to open Apps?','Space','The longest key opens up space for all your apps.']],
+ ['Workspaces','Give each tool a place on your desktop.',
+ 'Open Files|Tile Editor|Float a window|Move to desk 2|Return to desk 1',
+ 'Files → Home folder|Editor → Files and Editor side by side|Float → A window you can drag|Move → Desk 2|1 → Back to the first desk',
+ ['What happens to an open app when you visit another workspace?',['It stays on its desk','It closes','It moves to Trash'],'Each desk holds your windows until you move or close them.'],
+ ['Which word means windows fit together edge to edge?',['Tiling','Floating','Scrolling'],'They fit like tiles on a floor.'],
+ ['Super + 2 takes you to desk 2. Which extra key takes the window along?','Shift','Shift moves your window along with you.']],
+ ['Making files','Create a journal and read your first entry.',
+ 'Open Terminal|Make file.txt|List files|Open the file|Save a sentence|Read it back',
+ 'Terminal → ~ $|touch file.txt → A blank file|ls → file.txt|Files → Editor opens file.txt|Save → I spotted an owl.|cat file.txt → I spotted an owl.',
+ ['You run touch $.txt twice. What happens the second time?',['Its time changes and the words stay','It becomes empty','You get two files'],'Touch updates the time on an existing file.'],
+ ['Which command shows the words in $.txt?',['cat $.txt','ls','touch $.txt'],'cat shows the contents. ls lists names.'],
+ ['Fill in the command to make a blank file.  ___ $.txt','touch','Touch creates a file if it is missing.']],
+ ['Backups','Fix the weather station and keep its spare instructions.',
+ 'Read the spare|Copy into Weather',
+ 'Archives → weather.cfg · station=ready|Copy → Weather/weather.cfg + the spare in Archives',
+ ['Why keep a backup?',['To recover something if it breaks','To hide it forever','To make the computer faster'],'A backup is a spare copy you can use later.'],
+ ['What is inside a configuration file?',['Settings a tool follows','Every file on your computer','A new screen'],'It is like a recipe that tells a tool how to work.'],
+ ['Use Copy or Cut to keep the original too. Which one?','Copy','Copy leaves the original in place.']],
+ ['Getting online','Bring the weather report home and read it.',
+ 'Join Camp Net|Visit the station|Download report|Read forecast',
+ 'Settings → Camp Net connected|camp.test/weather → Clouds clearing|Download → Downloads/forecast.txt|Open → Clear skies by sunset.',
+ ['When you download a report, what do you get?',['A copy on your computer','A new keyboard','A new network'],'A download brings a copy from another computer.'],
+ ['Which address belongs to camp.test?',['camp.test/weather','camp.test.fake/weather','camp-weather.test'],'Read up to the first slash. Only camp.test matches exactly.'],
+ ['Which home folder holds a new download in ScoutOS?','Downloads','Files puts downloads together in Downloads.']],
+ ['Recovery and mail','Rescue the invitation and send the words to Pip.',
+ 'Restore invite|Copy the words|Send to Pip',
+ 'Trash → Restore to Documents|Copy text → Clipboard holds the invitation|Mail → Paste → Sent to Pip',
+ ['Where do copied words wait for you to paste them?',['Clipboard','Trash','Settings'],'The clipboard holds the last thing you copied.'],
+ ['You threw away $.txt by mistake. Where would you look first?',['Trash','Apps','Browser'],'Files sent to Trash can often be restored.'],
+ ['Which button places copied text in your letter?','Paste','Paste puts a copy at your cursor.']],
+ ['Hidden clues','Find the hidden message and signal the tower.',
+ 'Find your location|Enter Camp|Reveal hidden files|Read the signal|Send code',
+ 'pwd → /home/scout|cd Camp → ~/Camp|ls -a → .signal|cat .signal → PINE GLOW|Radio → Tower online',
+ ['Why does a plain ls skip .signal?',['Its name starts with a dot','It has no words','It is too old'],'A leading dot usually hides a name in Linux.'],
+ ['The folder is named Camp. Why did cd camp fail?',['The capital C matters','cd only works on files','Camp is a command'],'Linux usually treats upper and lower case as different letters.'],
+ ['Finish the command to list even hidden files.  ls ___','-a','The option -a means all.']],
+ ['Organizing pictures','Save a picture of ScoutOS in an album.',
+ 'Make Album|Take a picture|Move to Album',
+ 'mkdir Album → Album/|Print → Pictures/camp.png|mv Pictures/camp.png Album/ → Album/camp.png',
+ ['After moving a picture, where is it?',['Only in the new folder','In both folders','In Trash'],'Moving changes the location. Copying makes a second one.'],
+ ['Which key takes a picture of ScoutOS?',['Print','Shift','Return'],'The practice Print button saves a drawing in Pictures.'],
+ ['Make a new folder.  ___ $','mkdir','Think MaKe DIRectory. A directory is a folder.']],
+ ['Personalizing','Decorate your desktop and light the fireflies.',
+ 'Choose colors|Choose a picture|Add the clock|Light nine squares',
+ 'Theme → Ocean colors|Wallpaper → Stars behind the windows|Trail Clock → Time in the bar|Fireflies → Nine glowing squares',
+ ['What changes when you pick a wallpaper?',['The background picture','Your saved text','The time'],'Wallpaper sits behind your windows.'],
+ ['What does a plugin do?',['Adds a feature','Erases your files','Turns off Wi-Fi'],'Trail Clock adds a feature to the bar.'],
+ ['What do we call a set of colors for your windows?','Theme','A theme gives your tools matching colors.']],
+ ['Writing logs','Keep a record of dawn and dusk in one file.',
+ 'Write Dawn|Add Dusk|Check both lines',
+ 'echo Dawn > day.txt → Dawn|echo Dusk >> day.txt → Dawn and Dusk|cat day.txt → Both lines in order',
+ ['Which symbol adds a line without losing the first one?',['>>','>','|'],'Two arrows add to the end. One can replace old words.'],
+ ['$.txt says Moon. You run echo Sun > $.txt. What remains?',['Sun','Moon and Sun','Moon'],'One arrow replaces the contents.'],
+ ['Fill in the command that prints your words.  ___ Hello','echo','An echo repeats what you say.']],
+ ['Searching logs','Find the radio log and pick out the signal messages.',
+ 'Find the log|Read the start|Read the end|Filter the lines',
+ 'find . -name radio.log → ./Camp/radio.log|head -n 2 Camp/radio.log → First two lines|tail -n 1 Camp/radio.log → Last line|cat Camp/radio.log ∣ grep Signal → Two matches',
+ ['Which command reads the end of a log?',['tail','head','pwd'],'Think of the tail end of an animal.'],
+ ['What does the pipe in cat $.txt | grep Rain do?',['Passes text to grep','Deletes the file','Adds a new line'],'The answer from one command becomes input for the next.'],
+ ['Which command keeps only lines that contain a word?  ___ Rain','grep','grep searches lines for a match.']],
+ ['Scripts and privacy','Make the bell ring and protect your desktop.',
+ 'Write the script|Ring the bell|Lock and return',
+ 'bell.txt → echo Ding then echo Dong on separate lines|Radio → Ding! Dong!|Lock → Unlock → Back to work',
+ ['What is a script?',['Instructions saved in order','A kind of monitor','A folder for pictures'],'The computer follows a script one instruction at a time.'],
+ ['Why lock your computer when you step away?',['To keep others out of your work','To erase the screen','To save a copy of every file'],'A lock helps keep your work private.'],
+ ['Which letter finishes the Omarchy lock shortcut Super + Ctrl + ___?','L','L stands for Lock.']]
+]
+const demoTools=[
+ ['Keys','Store','Mail'],['Files','Editor','Editor','Editor','Keys'],
+ ['Terminal','Terminal','Terminal','Files','Editor','Terminal'],['Files','Files'],
+ ['Settings','Browser','Browser','Files'],['Trash','Editor','Mail'],
+ ['Terminal','Terminal','Terminal','Terminal','Radio'],['Terminal','Camera','Terminal'],
+ ['Settings','Settings','Store','Fireflies'],['Terminal','Terminal','Terminal'],
+ ['Terminal','Terminal','Terminal','Terminal'],['Editor','Radio','Keys']
+]
+const rangerMail=[
+ ['The night desk','Fern',[0,1,8],'The night crew needs Files on desk 3. Open Files with the practice shortcut, move that window to desk 3 and give the crew a clock and a starry sky.',
+ ['Think of the key for Files. Look for a window control and two ways to decorate ScoutOS.','Try the on-screen Super key, the Move button, Store and Settings.','Click Super, Shift, F. Move Files to 3. Install Trail Clock in Store and pick Stars in Settings.']],
+ ['The wildlife album','Otis',[2,7,9],'Save a ScoutOS picture called camp.png in a new Home folder named $. Give it a neighbor called log.txt with Owl on line one and Fox on line two.',
+ ['Put the picture and its two-line story in the same folder.','Use Print for the picture. Move it out of Pictures. An editor or two echo commands can write the story.','From Home run mkdir $. Take a practice screenshot. Run mv Pictures/camp.png $/ and then echo Owl > $/log.txt and echo Fox >> $/log.txt.']],
+ ['Forecast for the hike','Brook',[3,4,5],'Our weather station needs its spare instructions. Keep the spare safe. Get a fresh forecast and send its exact words to Pip before we hike.',
+ ['The spare lives in Archives. A station also needs a network.','Copy weather.cfg into Weather. Visit the station in Browser while connected. Look for the report in Downloads.','From Home use cp Archives/weather.cfg Weather/ if missing. Join Camp Net in Settings. Download the forecast at camp.test/weather. Copy its text in Editor and send it with Mail → Write Pip.']],
+ ['The midnight relay','Echo',[6,10,11],'Get the tower online with the hidden code in Camp. Send Pip the entire line from the radio log that says when the signal returned. Ring the bell with a script.',
+ ['Look for a file whose name starts with a dot. The radio can accept a code and play a script.','Look in Camp for .signal and radio.log. Find the line containing restored. The bell reads bell.txt in Home.','From Home try cat Camp/.signal and grep restored Camp/radio.log. Send the code in Radio and the whole matching line in Mail. Save echo Ding and echo Dong on separate lines in bell.txt. Click Ring bell in Radio.']]
+]
+
+// A challenge has two versions. Give the player a new target on their second visit.
+const practicals=[
+ [['Files','Browser'], 'Open $ with the practice keyboard.', 'Use the gold Super button, Shift and the first letter of the app.',(e,v)=>e.shortcut===v],
+ [['2','3'],'Move a window to workspace $.','Use Move on a window or add Shift to a workspace shortcut.',(e,v)=>e.action==='move'+v],
+ [null,'The cook needs a new file in Home called $.txt. Make it with the Terminal command that also updates a file’s time.','Remember how you made file.txt. Start at Home.',(e,v)=>e.cmd==='touch'&&e.path===homePath(v+'.txt')],
+ [null,'Keep Camp/flag.txt in place. Put a copy in Home called $.txt.','Copy, paste in Home and rename. Or try cp with two paths.',(e,v,s)=>s.text('Camp/flag.txt')===ScoutDisk.seeds['Camp/flag.txt']&&s.text(v+'.txt')===s.text('Camp/flag.txt')],
+ [['Trail news','Library'],'Visit the $ page in the camp browser.','Join the practice network first. Start at camp.test.',(e,v)=>e.page===(v==='Library'?'camp.test/library':'camp.test/trails')],
+ [null,'Send Pip the word $ using the clipboard.','Write the word in Editor, copy it and paste it in a new letter.',(e,v,s)=>e.letter===v&&e.pasted===v],
+ [['.guide','Camp/.signal'],'Read the hidden file $ with a Terminal command from Home.','Use the command that shows the words inside a file.',(e,v)=>e.cmd==='cat'&&e.resolved===homePath(v)],
+ [null,'Make a new folder called $ in Home.','Files and Terminal both know how to make folders.',(e,v,s)=>s.disk.dir(homePath(v))],
+ [['Lake','Stars'],'Set your wallpaper to $.','Look below Theme in Settings.',(e,v,s)=>e.action==='wallSet'&&s.data.sky===v],
+ [null,'Use Terminal to write Sun in $.txt in Home, then add Moon on the next line without replacing Sun.','Try echo with one arrow first. Then use two arrows.',(e,v,s)=>e.cmd==='echo'&&e.appendTo===homePath(v+'.txt')&&s.text(v+'.txt').trim()==='Sun\nMoon'],
+ [['lost','restored'],'In Terminal, filter Camp/radio.log down to the one line containing $.','Try grep followed by a search word and a path.',(e,v)=>e.filtered&&e.output===(v==='lost'?'06:10 Signal lost':'08:30 Signal restored')],
+ [['lock','bell'],null,null,(e,v)=>e.action===(v==='lock'?'unlock':'bell')]
+]
+const forecastText='Clear skies by sunset. Meet at the campfire.'
+function rangerChecks(i,v,s){
+ const {data,text,recipeReady,windows}=s
+ return [
+  [['Shortcut used',v.shortcut],['Files moved to desk 3',v.moved&&windows.some(w=>w.app==='Files'&&w.desk===3)],['Clock and stars',data.clock&&data.sky==='Stars']],
+  [['Picture in album',text(v.name+'/camp.png').startsWith('SCOUT SNAP ')],['Two lines in log',text(v.name+'/log.txt').trim()==='Owl\nFox']],
+  [['Station repaired',recipeReady()],['Fresh forecast',v.download&&text('Downloads/forecast.txt')===forecastText],['Report sent',v.report]],
+  [['Tower online',v.tower],['Log line sent',v.log],['Bell rung',v.bell]]
+ ][i]
+}

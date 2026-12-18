@@ -1,0 +1,163 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ScoutOS browser checks</title>
+<pre id="report">Running</pre>
+<iframe width="1180" height="760" src="../game/index.html"></iframe>
+<script src="../game/fieldwork.js"></script>
+<script src="training.js"></script>
+<script>
+const frame=document.querySelector('iframe'),report=document.getElementById('report')
+frame.onload=()=>{
+ const w=frame.contentWindow,d=w.document
+ const $=s=>d.querySelector(s)
+ const os=$('#scoutOS')
+ function assert(value,why){if(!value)throw Error(why)}
+ const app=name=>'[data-app="'+name+'"]'
+ function find(label,within='#scoutOS'){
+  const parent=$(within)
+  assert(parent,'Missing '+within)
+  const target=[...parent.querySelectorAll('button')].find(b=>b.textContent.trim()===label||b.getAttribute('aria-label')===label)
+  assert(target,'Missing '+label+' in '+within)
+  return target
+ }
+ function click(label,within){find(label,within).click()}
+ const launch=name=>click(name,'#dock')
+ const go=(name,label)=>click(label,app(name))
+ const shortcut=(...keys)=>{ $('#superKey').click();for(const k of keys)click(k,'#keyboard') }
+ const set=(selector,value)=>{
+  const el=$(selector)
+  assert(el,'Missing '+selector)
+  el.value=value;el.dispatchEvent(new Event('input'))
+  return el
+ }
+ const command=text=>set('.command',text).form.requestSubmit()
+ const start=i=>{
+  if(!$('#coach').innerText.includes('MISSION COMPLETE')&&i!==0)throw Error('Not finished before '+i)
+  if(i)click('Next rescue →','#coach')
+  click('Watch Pip','.sheet')
+  const steps=skillCards[i][2].split('|')
+  for(const [index,step] of steps.entries()){
+   assert($('.sheet b').textContent.includes(step)&&$('.effect').textContent,'demo '+step)
+   if(index+1<steps.length)click('Watch next →','.sheet')
+  }
+  click('Explain again','.sheet')
+  click('Let’s go →','.sheet')
+ }
+ try{
+  const saves=new Map()
+  Object.defineProperty(w,'localStorage',{value:{getItem:k=>saves.get(k)??null,setItem:(k,v)=>saves.set(k,v)}})
+  w.load()
+  if(!$('#welcome').open)$('#welcomeAgain').click()
+  $('#firstChallenge').click()
+  assert($('.trainingList'),'challenge route')
+  click('Camp map','.sheet')
+  $('#welcomeAgain').click()
+  $('#firstAdventure').click()
+  start(0)
+  launch('Mail')
+  assert($('#coach').textContent.includes('another way'),'acknowledge alternate route')
+  for(const app of ['Files','Radio','Editor'])launch(app)
+  assert($('#coach').textContent.includes('Want a hand'),'offer help')
+  click('Show goal','#coach')
+  shortcut('Space')
+  click('Apps','.sheet');click('Mail','.sheet')
+  click('Prove it','#coach')
+  click('Trash','.answers')
+  assert($('.notice').textContent.includes('Try again'),'guided retry')
+  click('Launcher','.answers')
+  click('Back to Adventure','.sheet')
+  start(1)
+  launch('Files');launch('Editor');shortcut('T')
+  shortcut('Shift','2');shortcut('1')
+  start(2)
+  shortcut('Return')
+  command('touch file.txt')
+  command('ls')
+  launch('Files');go('Files','file.txt')
+  set(app('Editor')+' textarea','I saw a frog.')
+  go('Editor','Save')
+  launch('Terminal');command('cat file.txt')
+  assert($('.terminal pre').textContent.includes('I saw a frog.'),'shared editor')
+  command('touch file.txt');command('cat file.txt')
+  assert($('.terminal pre').textContent.endsWith('I saw a frog.'),'touch preserves contents')
+  start(3)
+  launch('Files');go('Files','Archives');go('Files','weather.cfg')
+  launch('Files');go('Files','Manage');go('Files','weather.cfg');go('Files','Copy')
+  go('Files','Home');go('Files','Weather');go('Files','Paste weather.cfg')
+  start(4)
+  launch('Settings');go('Settings','Join Camp Net')
+  launch('Browser');go('Browser','Weather station');go('Browser','Download forecast.txt')
+  launch('Terminal');command('cat Downloads/forecast.txt')
+  start(5)
+  shortcut('Space');click('Trash','.sheet');go('Trash','Restore')
+  launch('Files');go('Files','Home');go('Files','Documents');go('Files','invite.txt')
+  go('Editor','Copy text');launch('Mail');go('Mail','Write Pip');go('Mail','Paste');go('Mail','Send')
+  start(6)
+  launch('Terminal')
+  for(const line of ['pwd','cd Camp','ls -a','cat .signal'])command(line)
+  launch('Radio')
+  set(app('Radio')+' input','pine glow').form.requestSubmit()
+  start(7)
+  launch('Terminal');command('cd ~');command('mkdir Album')
+  shortcut('Print')
+  click('Close','.sheet')
+  command('mv Pictures/camp.png Album/')
+  start(8)
+  shortcut('Ctrl','T');go('Settings','Ocean')
+  shortcut('Ctrl','Space');go('Settings','Stars')
+  launch('Store');go('Store','Install Trail Clock');go('Store','Install Fireflies');go('Store','Open Fireflies')
+  for(let i=1;i<=9;i++)go('Fireflies','Light '+i)
+  start(9)
+  launch('Terminal')
+  command('echo Dawn > day.txt');command('echo Dusk >> day.txt');command('cat day.txt')
+  start(10)
+  for(const text of ['find . -name radio.log','head -n 2 Camp/radio.log','tail -n 1 Camp/radio.log','cat Camp/radio.log | grep Signal'])command(text)
+  start(11)
+  launch('Editor');go('Editor','New')
+  set(app('Editor')+' input','bell.txt')
+  set(app('Editor')+' textarea','echo Ding\necho Dong')
+  go('Editor','Save');launch('Radio');go('Radio','Ring bell')
+  shortcut('Ctrl','L');click('Unlock','.sheet')
+  assert($('#coach').textContent.includes('Camp restored'),'all 12')
+  click('Camp map','#coach')
+  assert($('#rescues').textContent==='12/12 rescues','saved rescues')
+  $('#player').value='Cat';w.load();$('#freeplay').click();launch('Terminal');command('ls')
+  assert(!$('.terminal pre').textContent.includes('file.txt'),'separate scouts')
+  command('cp Archives/weather.cfg Weather/')
+  command('cat Weather/weather.cfg')
+  assert($('.terminal pre').textContent.includes('station=ready'),'command repair')
+  click('Camp map','#coach')
+  $('#player').value='Fox';w.load();$('#freeplay').click();launch('Terminal');command('cat file.txt')
+  assert($('.terminal pre').textContent.includes('I saw a frog.'),'saved journal')
+  const disk=JSON.parse(saves.get('bytescouts.os.1.Fox'))
+  assert(disk.finished.length===12&&disk.words.includes('Backup'),'vocabulary and saves')
+  click('Keys','#topbar')
+  go('Keys','Practice 15 shortcuts')
+  click('Q','.practicePad')
+  click('Show me','.sheet')
+  const drills=['Space','Alt Space','Return','Shift F','Shift N','Shift B','2','Shift 1','T','F','Ctrl V','Ctrl Space','Ctrl T','W','K']
+  for(const [i,chord] of drills.entries()){
+   for(const k of ['Super',...chord.split(' ')])click(k,'.practicePad')
+   click(i===14?'Finish trail':'Next shortcut →','.sheet')
+  }
+  click('Back to my desktop','.sheet')
+  assert(JSON.parse(saves.get('bytescouts.os.1.Fox')).keys.length===15,'shortcut mastery')
+  click('Camp mail','#coach')
+  const archive=[...d.querySelectorAll('.sheet button')].find(b=>b.textContent.includes('Rebuild the trail archive'))
+  archive.click()
+  click('Replay mission','.sheet');click('Replay steps','.sheet');click('Let’s go →','.sheet')
+  shortcut('Print');click('Keep both · Rename the old one','.sheet')
+  launch('Terminal');command('mv Pictures/camp.png Album/')
+  const replay=JSON.parse(saves.get('bytescouts.os.1.Fox'))
+  assert(replay.finished.length===12&&replay.review===undefined&&replay.files.some(([p])=>p.endsWith('/Album/camp.png-previous')),'photo replay')
+  // Simulate upgrading a 0.4 save without any of the new mastery fields.
+  click('Map','#topbar')
+  const old=JSON.parse(saves.get('bytescouts.os.1.Fox'))
+  for(const k of ['badges','patrols','runs'])delete old[k]
+  saves.set('bytescouts.os.1.Fox',JSON.stringify(old))
+  w.dispatchEvent(new w.StorageEvent('storage',{key:'bytescouts.os.1.Fox'}))
+  testTraining({w,d,$,assert,click,go,launch,shortcut,set,command,saves})
+  report.textContent='PASS upgrade, 45 demos, 36 questions, 24 tasks, 4 Ranger missions, mastery, photo replay, 15 shortcuts, 12 rescues, both repair paths, simulated keys, cross-app edits, saves, glossary and profiles'
+ }catch(e){report.textContent='FAIL '+e+' '+$('#coach')?.innerText+' '+e.stack}
+}
+</script>

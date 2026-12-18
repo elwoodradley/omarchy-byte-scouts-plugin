@@ -1,0 +1,52 @@
+#panel.meadow{width:min(925px,96vw);font-size:clamp(16px,2.2vh,23px)}
+.meadow #work{background:transparent;margin:.75em 0;padding:0;gap:.7em}
+.meadow #task{max-width:65ch;line-height:1.5}
+#mascotCopy{width:4em;flex:none}
+.brief{background:#dceacb;padding:1em;border-radius:12px;flex-wrap:nowrap}
+.brief p{flex:1}
+#meadowView{width:100%;border-radius:12px}
+#lessons{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em}
+#lessons button{display:grid;text-align:left;gap:.35em;padding:.7em;line-height:1.2}
+#lessons small{font-size:.73em}
+#lessons .gold small{color:#714225}
+#lessons .lit{background:#bde9b3;color:#173b30;border-color:#6fa476}
+#lessons .lit small{color:#286643}
+.meadow #note:empty{display:none}
+.meadow #note{margin-bottom:.5em}
+.meadow .zone{background:#dceacb;border:2px solid #a4c49b;border-radius:14px;min-height:9em;padding:1em;display:flex;gap:1em;align-items:center;justify-content:space-evenly;flex-wrap:wrap;position:relative}
+.zone .guide{outline:4px dashed #ad531c;outline-offset:4px}
+.zone .object{background:var(--gold);color:var(--ink);cursor:grab;user-select:none;touch-action:none;position:relative}
+.zone .drop{border:3px dashed #30654e;padding:1em;border-radius:10px;background:#fffae8}
+.zone .over{background:#a2e798}
+.zone .list{height:8em;overflow:auto;overscroll-behavior:contain;display:grid;gap:.8em;padding:.5em 1.5em 1em;max-width:95%;background:#9cc298;border-radius:9px}
+.zone .phrase{font:bold 1.4em monospace;user-select:text;background:#fffdf4;padding:.8em;border-radius:10px;cursor:text}
+#show{background:#153f36;padding:1em;border-radius:14px;color:var(--paper)}
+#demo{background:#cbe5bd;color:var(--ink);position:relative;height:8.3em;border-radius:9px;overflow:hidden;font-size:clamp(14px,2vh,21px);user-select:none}
+#demo .prop{position:absolute;top:42%;transform:translate(-50%,-50%);background:#ffcb58;padding:.55em .7em;border-radius:8px;border:2px solid #9a5621;white-space:nowrap}
+#pointer{position:absolute;width:1.6em;height:2em;clip-path:polygon(0 0,95% 60%,57% 61%,77% 95%,57% 100%,38% 68%,0 91%);background:#10182e}
+#pulse{position:absolute;transform:translate(-50%,-50%);border:4px solid #de5425;width:3em;height:3em;border-radius:50%}
+#caption{text-align:center;color:#ffdb80;padding-top:.7em;min-height:2.2em}
+#demo .prop.active{background:#87eda6;border-color:#266451}
+#demo .prop.target{background:#fef7da;border:3px dashed #31684c}
+.meadow .controls{justify-content:space-between}
+#chapter{background:#214c40}
+@media(max-width:680px){#lessons{grid-template-columns:repeat(2,1fr)}#panel.meadow{padding:1em}.zone .phrase{font-size:1.1em}}
+#example,#terminal{padding:1em;background:#112f30;color:#faf4d9;border-radius:12px}
+#example p{margin-bottom:.5em}
+#example pre,#terminal{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:600 1em/1.5 monospace;color:#aeedbb;max-height:22vh;overflow:auto}
+.demoRow,.exercise{display:flex;align-items:center;flex-wrap:wrap;gap:.75em}
+.exercise,.coach{border-radius:12px;background:#d7e8c3;padding:1em}
+.coach{background:#ffe4a1}
+.exercise form,.exercise .row{flex:1 1 100%}
+.exercise input{flex:1}
+.exercise button{overflow-wrap:anywhere}
+.exercise button:disabled{opacity:.55}
+#example kbd,.keypad,code{display:inline-block;padding:.6em .9em;background:#13473e;color:#fff7d1;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+#example .pressed{background:#ffde80;color:#2b3f31;box-shadow:0 4px #c26c33}
+#photo{width:100%;max-width:560px;margin:auto}
+summary{cursor:pointer;color:#123832;font-weight:800}
+details p{padding-left:1em}
+#panel.meadow #lessons button{font-size:.92em;overflow-wrap:anywhere}
+#fireworks{width:100%;border-radius:10px}
+#atlas .pin strong{background:linear-gradient(to right,#20735a var(--lit),#143831 var(--lit))}
+#atlas .pin:hover strong,#atlas .pin:focus-visible strong{background:#ffca55}

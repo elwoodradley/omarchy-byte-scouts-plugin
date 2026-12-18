@@ -1,0 +1,226 @@
+body.playing{overflow:hidden}
+body.playing main,#scoutOS[hidden]{display:none}
+#scoutOS{--base:#102f32;--panel:#194245;--line:#47746b;--light:#ffcd65;--active:#99e6ae;--paper:#fff6df;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;position:relative;height:100dvh;background:var(--base);color:var(--paper);font:550 clamp(14px,1.03vw,20px)/1.42 system-ui,sans-serif;isolation:isolate}
+#scoutOS[data-theme=Plum]{--base:#261e39;--panel:#453255;--line:#916793;--active:#f9c2ed;--light:#ffd577}
+#scoutOS[data-theme=Ocean]{--base:#0f2343;--panel:#1b3965;--line:#457ca1;--active:#8ce4ed;--light:#ffd476}
+#scoutOS button,#scoutOS input,#scoutOS select,#scoutOS textarea{padding:.45em .72em;border:1px solid var(--line);background:var(--panel);color:var(--paper);box-shadow:none;border-radius:8px;min-width:0;font:inherit}
+#scoutOS button{font-weight:700}
+#scoutOS button:hover,#scoutOS button:focus-visible{border-color:var(--light);outline:2px solid var(--light);outline-offset:1px}
+#scoutOS button.on,#scoutOS .primary{background:var(--light);color:#192833;border-color:#ffe3a3}
+#scoutOS .secondary{color:var(--active)}
+#scoutOS small,#scoutOS b{color:var(--active)}
+#scoutOS .muted{color:#adc7c6}
+#scoutOS h2{font-size:1.42em}
+#scoutOS .row{gap:.4em}
+#scoutOS canvas{flex:none}
+#scoutOS #sky{position:absolute;width:100%;height:100%;inset:0;z-index:-2;object-fit:cover}
+#topbar,#dock,#coach,#keyboard{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;padding:.55em .8em;background:var(--base)}
+#topbar{z-index:3;border-bottom:1px solid var(--line)}
+#topbar .brand{font-size:1.1em;letter-spacing:-.05em}
+.spacer{flex:1}
+#scoutOS #topbar .desk{min-width:2.4em}
+#scoutOS #topbar .busy{border-bottom:3px solid var(--active)}
+#scoutOS #keyboard{position:absolute;top:100%;left:0;right:0;z-index:3;border-bottom:2px solid var(--line);padding:1em}
+#topbar{position:relative}
+#keyboard p{flex-basis:100%}
+#screen{position:relative;min-height:0;padding:.85em;display:grid;gap:.7em}
+#tiles{display:grid;gap:.72em;min-height:0;grid-auto-rows:minmax(0,1fr);grid-template-columns:repeat(var(--cols,1),minmax(0,1fr))}
+#tiles.three .app:first-child{grid-row:span 2}
+#scoutOS .app{display:grid;grid-template-rows:auto minmax(0,1fr);border:2px solid var(--line);border-radius:14px;overflow:hidden;min-width:0;background:var(--base);box-shadow:0 10px 32px #07131c47}
+#scoutOS .app.focus{border-color:var(--light)}
+#scoutOS .app.float{position:absolute;width:min(650px,83%);height:78%;z-index:1;box-shadow:0 16px 42px #001b}
+#scoutOS .titlebar{display:flex;align-items:center;gap:.35em;padding:.43em .55em;background:var(--panel);user-select:none;touch-action:none}
+#scoutOS .titlebar button{padding:.18em .48em;font-size:.9em}
+#scoutOS .float .titlebar{cursor:move}
+#scoutOS .titlebar strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoutOS .inside{overflow:auto;padding:1em;display:flex;flex-direction:column;gap:.8em;overflow-wrap:anywhere}
+#scoutOS .inside>*{flex-shrink:0}
+#scoutOS .inside .stretch{flex:1 1 auto;min-height:4em}
+#scoutOS .terminal{font:500 1.04em/1.55 monospace;background:#0c1923}
+#scoutOS pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0;overflow:auto;user-select:text}
+#scoutOS .terminal form{display:flex;align-items:center;gap:.6em;color:#a1eabb;flex-wrap:wrap}
+#scoutOS .terminal input{background:#182b34;flex:1;min-width:10ch;font-family:monospace}
+#scoutOS textarea{resize:none;background:#fcf4d9;color:#233a37;line-height:1.8;padding:1em;font:500 1.15em/1.7 monospace;tab-size:2}
+#scoutOS .row input{flex:1;min-width:8em}
+#scoutOS .files,#scoutOS .apps{display:grid;gap:.5em;grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+#scoutOS .tile{padding:.7em .35em;display:flex;flex-direction:column;align-items:center;gap:.35em;overflow-wrap:anywhere}
+#scoutOS .tile span{max-width:100%;font-size:.95em}
+#scoutOS .icon{width:2em;height:2em}
+#scoutOS .tile .icon{width:2.5em;height:2.5em}
+#scoutOS .notice{padding:.75em;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+#scoutOS #dock{justify-content:center;background:transparent;padding:0 .5em .65em;gap:.45em}
+#scoutOS #dock button{display:flex;align-items:center;gap:.4em;padding:.43em .7em;background:var(--base);box-shadow:0 4px #0a1e25a8}
+#scoutOS #dock button.on{border-color:var(--light);color:var(--light)}
+#scoutOS #coach{gap:1em;align-items:center;border-top:1px solid var(--line);padding:1em 1.2em;max-height:39vh;overflow:auto;flex-wrap:nowrap}
+#coach .advice{flex:1;min-width:0}
+#coach .advice p{font-size:1.06em;line-height:1.45}
+#scoutOS #coach .tools{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+#scoutOS #coach .tools .primary{grid-column:span 2}
+#scoutOS .pip{width:4.8em;image-rendering:pixelated}
+#scoutOS .word{color:var(--light);display:inline;padding:0 .1em;border:none;background:transparent;text-decoration:underline dotted 2px;text-underline-offset:4px}
+#scoutOS .shade{position:absolute;inset:0;background:#09171bbd;z-index:6;display:grid;place-items:center;padding:1em}
+#scoutOS .sheet{width:min(740px,96%);max-height:90vh;overflow:auto;border-radius:18px;border:2px solid var(--line);background:var(--base);padding:1.35em;display:grid;gap:.9em;overscroll-behavior:contain}
+#scoutOS .sheet .lead{font-size:1.12em;line-height:1.55}
+#scoutOS .sheet input{width:100%}
+#scoutOS .sheet .row input{width:auto}
+#scoutOS .guideText{font-size:1.12em}
+#scoutOS .book{display:grid;gap:.5em;max-height:51vh;overflow:auto;padding:4px;align-content:start}
+#scoutOS .book button{text-align:left}
+#scoutOS .book .item{display:flex;gap:.7em;align-items:center}
+#scoutOS .book small{letter-spacing:0}
+#scoutOS .book details{border-bottom:1px solid var(--line);padding:.65em 0}
+#scoutOS summary{color:var(--light)}
+#scoutOS .code{font:bold 1.04em/1.5 monospace;background:#0d242c;color:#bcfacc;padding:.6em;border-radius:6px;overflow-wrap:anywhere}
+#scoutOS #toast{position:absolute;top:4.2em;right:1.5em;max-width:min(420px,86vw);background:#ffdf88;color:#23322b;z-index:5;padding:.7em 1em;border-radius:10px;pointer-events:none;box-shadow:0 8px 22px #0015}
+#scoutOS .desktopWelcome{place-self:center;text-align:center;background:#071b2dcf;padding:1.2em 2em;border-radius:16px;max-width:95%}
+#scoutOS .desktopWelcome h2{font-size:clamp(2em,4vw,4.2em);line-height:1.2;color:var(--light);font-weight:950}
+#scoutOS .mini{font-size:.9em}
+#scoutOS .meter{height:7px;background:var(--line);border-radius:8px;overflow:hidden}
+#scoutOS .meter div{height:100%;background:var(--light)}
+#scoutOS .puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;max-width:400px;width:100%;align-self:center}
+#scoutOS .puzzle button{height:3.5em;font-size:1.2em}
+#scoutOS .shot{max-width:100%;align-self:center;border-radius:8px}
+#modebar{margin:1em 0 0;justify-content:center}
+#modebar button{font-size:.95em}
+#modebar small{text-transform:none;letter-spacing:0}
+#modebar .gold small{color:#58381a}
+@media(max-width:940px){
+ #scoutOS #coach{padding:.65em;gap:.6em}
+ #scoutOS .pip{width:3em}
+ #scoutOS #dock button{padding:.35em}
+ #scoutOS .brand,#scoutOS #clock-label{display:none}
+ #screen{padding:.45em}
+ #scoutOS .titlebar{font-size:.92em}
+ #scoutOS .inside{padding:.65em}
+}
+@media(max-width:740px){
+ #map #atlas{min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px}
+ #atlas #land{grid-column:1/-1}
+ #atlas button.pin{position:static;transform:none;font-size:12px;padding:.4em;background:#153d35}
+ #atlas .pin span{display:none}
+ #atlas .pin strong{white-space:normal}
+ #scoutOS #keyboard{max-height:65vh;overflow:auto}
+ #scoutOS #dock button span,#scoutOS #coach canvas{display:none}
+ #scoutOS #coach{display:grid;max-height:38vh}
+ #scoutOS #coach .tools{display:flex;flex-wrap:wrap}
+ #scoutOS #topbar{gap:.3em;padding:.4em}
+ #scoutOS #topbar button{padding:.35em .45em}
+ #tiles{grid-template-columns:1fr!important;overflow:auto;grid-auto-rows:minmax(260px,1fr)}
+ #tiles.three .app:first-child{grid-row:span 1}
+ #scoutOS .inside{font-size:14px}
+ #scoutOS .titlebar{flex-wrap:wrap}
+}
+@media(max-height:700px){
+ #scoutOS #coach{font-size:14px;padding:.5em 1em}
+ #scoutOS .pip{width:3em}
+ main{padding:1vh 2vw}
+ #modebar{margin-top:.4em}
+}
+#scoutOS #saveWarning{position:absolute;bottom:0;right:0;background:#ffd080;color:#51280b;padding:.3em;z-index:8}
+#scoutOS .warning{color:#ffcd75}
+#scoutOS #tiles.many{grid-auto-rows:minmax(240px,1fr);overflow:auto}
+#scoutOS .desktopWelcome .row{justify-content:center;margin-top:1em}
+#scoutOS .sheet{grid-auto-rows:max-content}
+#scoutOS .book{grid-auto-rows:max-content}
+#scoutOS .sheet .book .item{white-space:normal}
+#scoutOS .inside .book{max-height:none}
+#scoutOS .inside .book button{flex-wrap:wrap}
+#scoutOS .inside.terminal .stretch{min-height:4em}
+#scoutOS button[disabled]{opacity:.75}
+#scoutOS #tiles .app:not(.float){min-height:0}
+#scoutOS .terminal .row button{font-size:.84em}
+#scoutOS [hidden],#scoutOS[hidden]{display:none!important}
+#scoutOS #topbar{flex-wrap:nowrap}
+#scoutOS #topbar .smallTitle{font-size:.88em}
+#scoutOS #dock .currentApp{border-bottom:3px solid var(--light)}
+#scoutOS .files button{min-height:6em}
+#scoutOS #screen{min-width:0;grid-template-rows:minmax(0,1fr)}
+#scoutOS #sky{pointer-events:none}
+#scoutOS #toast{top:4.7em;max-height:6em;overflow:hidden}
+#scoutOS .msg{font-size:.94em;margin-top:.6em;color:var(--active)}
+#scoutOS #coach .tools{align-self:center}
+#scoutOS #keyboard button{font-size:1.12em}
+#scoutOS .sheet .return{justify-self:start}
+#scoutOS #coach .advice p{font-size:1.12em;max-width:86ch}
+#scoutOS #coach .advice .meter{margin:.38em 0}
+#scoutOS #coach .advice{align-self:center}
+#scoutOS .briefcase{border:2px solid var(--line);padding:.7em;border-radius:10px}
+#scoutOS .grow{flex:1}
+#scoutOS .window-picker{overflow:auto}
+#scoutOS .files:empty{display:none}
+@media(min-width:741px){
+ body:not(.playing) main{max-width:min(1400px,136vh)}
+ #modebar{margin-top:.8em}
+ #map{margin:1.5vh 0}
+}
+@media(max-width:620px){
+ #scoutOS #topbar{flex-wrap:wrap}
+ #scoutOS #topbar .spacer{display:none}
+ #scoutOS #coach .advice p{font-size:1em}
+ #scoutOS #dock{gap:.2em}
+ #scoutOS #dock .icon{width:1.7em;height:1.7em}
+ #scoutOS #dock button{padding:.2em}
+ #scoutOS #coach .tools button{padding:.3em}
+}
+#scoutOS .practicePad{display:grid;gap:.45em;background:#071c26;padding:1em;border-radius:14px}
+#scoutOS .practicePad .row{flex-wrap:nowrap;justify-content:center}
+#scoutOS .practicePad button{min-width:3.2em;box-shadow:0 4px #030d16;font:bold 1.1em monospace;padding:.8em}
+#scoutOS .practicePad .hintkey{outline:3px solid var(--light)}
+#scoutOS .practicePad .on{transform:translateY(3px);box-shadow:0 1px #030d16}
+@media(max-width:560px){#scoutOS .practicePad button{min-width:2em;padding:.5em;font-size:.95em}}
+
+#modebar{gap:.4em}
+#modebar button{padding:.55em .49em}
+#modebar #scout,#modebar #ranger{color:#ffdc86;border-color:#ac9153}
+#scoutOS .objective{display:block;font-size:1.16em}
+#scoutOS .route{display:flex;flex-wrap:wrap;gap:.3em;margin:.35em 0}
+#scoutOS .route span{font-size:.9em;padding:.24em .56em;border-radius:5px;background:var(--panel);color:var(--paper)}
+#scoutOS .route .now{color:#172522;background:var(--light);font-weight:800}
+#scoutOS .route .past{color:var(--active)}
+#scoutOS .trainingList{grid-template-columns:repeat(2,minmax(0,1fr))}
+#scoutOS .trainingList button{white-space:normal;padding:.95em;display:grid;gap:.4em;align-content:start}
+#scoutOS .marks{display:flex;gap:5px}
+#scoutOS .marks div{flex:1;background:var(--line);border-radius:2px;height:5px}
+#scoutOS .marks .earned{background:var(--light)}
+#scoutOS .answers{display:grid;gap:.6em}
+#scoutOS .answers button{text-align:left;white-space:normal;padding:.85em}
+#scoutOS .previewStep{display:grid;gap:.75em;background:#0b1923;color:#fff4d1;padding:1.3em;border-radius:10px;overflow-wrap:anywhere}
+#scoutOS .previewStep strong{font:700 1.1em monospace;color:var(--light)}
+#scoutOS .effect{border-left:3px solid var(--active);padding-left:.75em}
+@media(prefers-reduced-motion:no-preference){
+ #scoutOS .effect{animation:revealStep .45s .45s both}
+ @keyframes revealStep{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+}
+#scoutOS .jobChecks{display:block;margin-top:.5em}
+#scoutOS .proof{color:var(--light)}
+#scoutOS #coach .tools{grid-template-columns:repeat(3,auto)}
+#scoutOS #coach .tools .primary{grid-column:auto}
+@media(max-width:970px){
+ #scoutOS #coach .tools{grid-template-columns:repeat(2,auto)}
+ #scoutOS .trainingList{grid-template-columns:1fr}
+}
+@media(max-width:700px),(max-height:600px){
+ #scoutOS #coach .route span:not(.now){display:none}
+ #scoutOS #coach .objective{font-size:1em}
+}
+#scoutOS .demoKey{padding:.45em .8em;border-radius:.5em;background:var(--panel);box-shadow:0 4px var(--line)}
+#scoutOS .demoCommand{white-space:pre-wrap}
+#scoutOS .previewStep .icon{width:2.3em;height:2.1em;image-rendering:pixelated}
+#scoutOS .previewStep .row{gap:.7em}
+
+#welcome{width:min(585px,94vw);padding:clamp(16px,3.5vh,34px)}
+#welcome .hello{display:flex;align-items:center;gap:1em}
+#welcome canvas{width:4em;height:auto;image-rendering:pixelated}
+#welcome h2{font-size:1.6em;line-height:1.06}
+#welcome>p{margin:.9em 0}
+#welcome>button{display:block;text-align:left;width:100%;margin:.8em 0;padding:.8em 1em}
+#welcome strong{display:block;font-size:1.15em}
+#welcome .row{justify-content:space-between;font-size:.95em;margin-top:1.3em}
+#welcome #seeMap{background:transparent;color:var(--ink);box-shadow:none}
+#scoutOS .demoKey{position:relative}
+#scoutOS .pipPointer{position:absolute;bottom:-.65em;right:-.35em;color:white;text-shadow:0 0 3px black;font-size:1.6em;pointer-events:none}
+#scoutOS .guideTarget{outline:3px solid var(--light);outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ #scoutOS .guideTarget{animation:lookHere 1.5s ease-in-out 3}
+ @keyframes lookHere{50%{box-shadow:0 0 0 6px #ffcf6250}}
+}

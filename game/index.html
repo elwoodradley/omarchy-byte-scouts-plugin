@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byte Scouts • Omarchy Computer Club</title>
+<link rel="stylesheet" href="meadow.css">
+<style>
+*{box-sizing:border-box}
+:root{--pine:#103d35;--ink:#102f2b;--gold:#ffcb58;--paper:#fff4d7}
+body{margin:0;color:var(--paper);background:#0b2a27;font:600 clamp(14px,1.8vh,21px)/1.4 system-ui,sans-serif}
+main{max-width:min(1400px,156vh);padding:2vh 3vw;margin:auto}
+header,nav,.row,footer{display:flex;gap:.7em;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font:1000 clamp(27px,4vw,62px)/1 system-ui;letter-spacing:-.06em;color:var(--gold);text-shadow:0 4px #99482e}
+small,b{font:bold .83em monospace;letter-spacing:.1em;text-transform:uppercase}
+small{color:#a6dfbe}
+button,select,input{font:inherit;border-radius:9px;padding:.56em .95em;border:2px solid #447565;background:var(--pine);color:var(--paper);max-width:100%}
+button,select{cursor:pointer;box-shadow:0 3px #07231e}
+button:hover,select:hover,:focus-visible{outline:3px solid #ffa83b;outline-offset:2px}
+button:not(.pin):active{transform:translateY(2px)}
+.gold{background:var(--gold);border-color:#ffe495;color:var(--ink);box-shadow:0 4px #ae552c}
+#map{position:relative;margin:2.5vh 0 1.7vh;border:4px solid #517860;border-radius:18px;overflow:hidden;background:#5e9d61}
+canvas{image-rendering:pixelated;display:block}
+#land{width:100%}
+.pin{display:grid;justify-items:center;position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;box-shadow:none;padding:0;font-size:clamp(10px,1.15vw,18px)}
+.pin span,.token{display:grid;place-items:center;color:var(--ink);background:#fff1bb;border:3px solid #392e28;width:2.55em;height:2.55em;border-radius:50%;box-shadow:0 3px #392e28;font:900 1em monospace}
+.pin strong{background:#143831;padding:.21em .65em;border-radius:6px;white-space:nowrap;margin-top:.3em}
+.pin.current span{background:var(--gold);outline:3px solid #fff5d5}
+.pin.done span,.token.done{background:#78e6ab}
+.pin:active{transform:translate(-50%,-50%)}
+.pin:hover{z-index:3;outline:none}
+.pin:hover strong,.pin:focus-visible strong{background:#ffca55;color:#143831}
+#guide{display:flex;gap:1em;align-items:center;padding:1em 1.2em;border-radius:15px;background:#19473d}
+#guide div{flex:1}
+#guide b{color:#ffc95c}
+#mascot{width:5em}
+footer{margin-top:1.3em}
+#tokens{display:flex;gap:.3em}
+.token{font-size:.9em;border-color:#326254;background:#245247;color:#92bdab;box-shadow:none}
+.token.done{color:var(--ink)}
+dialog{width:min(740px,94vw);max-height:92vh;background:var(--paper);border:5px solid #49816c;border-radius:18px;color:var(--ink);padding:1.5em}
+dialog::backdrop{background:#061a18c9}
+dialog b{color:#925026}
+dialog h2{font-weight:900;letter-spacing:-.04em;font-size:1.8em;margin:.2em 0}
+#task{font-size:1.1em;margin:.5em 0}
+#work{margin:1em 0;padding:1.2em;background:#dce7cb;border-radius:12px;display:grid;gap:.85em}
+#work input{background:white;color:var(--ink);min-width:0}
+#work form{display:flex;gap:.6em;flex-wrap:wrap}
+#work [aria-pressed=true]{background:#ffcb58;color:#132e25}
+#note{color:#854019;min-height:1.6em}
+#scroll{height:8em;overflow:auto;background:#bdd5b0;padding:1em}
+#scroll p{margin-bottom:2em}
+#terminal{white-space:pre-wrap;overflow-wrap:anywhere;color:#aff1ad;background:#122b26;padding:1em;margin:0;max-height:10em;overflow:auto}
+#sash{display:grid;grid-template-columns:repeat(3,1fr);padding:.4em;gap:.6em}
+#sash div{text-align:center;font-size:.85em}
+#sash span{margin:.25em auto}
+#photo{position:relative;touch-action:none;cursor:crosshair}
+#photo canvas{width:100%}
+#crop{position:absolute;border:2px dashed white;background:#ffd24d44;pointer-events:none}
+@media(max-width:740px){
+ main{padding:1em}header{gap:1em}#map{overflow:auto}#atlas{position:relative;min-width:690px}
+ #guide{flex-wrap:wrap}#guide div{min-width:60%}#tokens{gap:.1em;font-size:.9em}
+}
+@media print{
+ main,dialog button,#note,#help,#task{display:none!important}
+ dialog[open]{position:static;border:6px double black;width:100%;max-height:none;color:black;text-align:center}
+ dialog::backdrop{background:white}
+ .token{color:black}
+}
+</style>
+<link rel="stylesheet" href="desktop.css">
+<main>
+<header><div><h1>BYTE SCOUTS</h1><small>Omarchy Computer Club</small></div>
+<nav><select id="player" aria-label="Scout"><option>Fox</option><option>Owl</option><option>Cat</option><option>Bat</option></select>
+<button id="welcomeAgain">Start here</button><button id="journal">Scout journal</button><button id="card">Scout card</button><button id="mute">Sound on</button></nav></header>
+<nav id="modebar" aria-label="Ways to play">
+<button class="gold" id="adventure">Adventure · <small id="rescues">Camp mail</small></button>
+<button id="scout">Scout Challenges</button>
+<button id="ranger">Ranger Missions</button>
+<button id="academy">Academy · 83 lessons</button>
+<button id="freeplay">Free play</button>
+<button id="peak">Terminal Peak</button>
+<button id="book">Handbook</button>
+</nav>
+<div id="map"><div id="atlas"><canvas id="land" width="480" height="202" aria-label="Pine forest camp with nine trail stops"></canvas></div></div>
+<div id="guide"><canvas id="mascot" width="20" height="22"></canvas><div><b>Ranger Pip</b><p id="intro"></p></div><button id="go" class="gold"></button></div>
+<footer><div id="tokens"></div><small id="total"></small></footer>
+<p id="storage" role="status"></p>
+</main>
+<div id="scoutOS" hidden></div>
+<dialog id="welcome" aria-labelledby="greeting">
+ <div class="hello"><canvas width="20" height="22" id="pipHello"></canvas>
+ <div><b>Ranger Pip · Camp Byte</b><h2 id="greeting">Welcome to Byte Scouts!</h2></div></div>
+ <p>A storm put out our camp lights. Help me switch them back on! Pick a place to start. You can change your mind anytime.</p>
+ <button class="gold" id="firstClicks"><strong>I’m brand new</strong>Meet the mouse and light your first lantern.</button>
+ <button id="firstAdventure"><strong>I know how to click</strong>Help me rescue camp on a practice computer.</button>
+ <button id="firstChallenge"><strong>Give me a challenge</strong>Answer questions and solve a job on your own.</button>
+ <div class="row"><span id="welcomeScout"></span><button id="seeMap">Show the camp map</button></div>
+</dialog>
+<dialog id="panel"  aria-labelledby="name">
+<header><b id="label"></b><button id="trail" hidden>Meadow map</button><button id="close">Back to camp</button></header>
+<h2 id="name"></h2><p id="task"></p><div id="work"></div>
+<p id="note" role="status"></p><nav><button id="read" hidden>Read aloud</button><button id="help">Hint</button><button id="restart">Try again</button></nav>
+</dialog>
+<script src="disk.js"></script>
+<script src="fieldbook.js"></script>
+<script src="shell.js"></script>
+<script src="rescues.js"></script>
+<script src="scenery.js"></script>
+<script src="fieldwork.js"></script>
+<script src="training.js"></script>
+<script src="desktop.js"></script>
+<script src="meadow.js"></script>
+<script src="course.js"></script>
+<script src="terminal.js"></script>
+<script src="trails.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const ctx=$('land').getContext('2d')
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+let seed=373
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function oval(x,y,w,h,c){
+ for(let j=-h;j<=h;j++){
+  const r=Math.round(w*Math.sqrt(1-(j/h)**2))
+  box(x-r,y+j,2*r+1,1,c)
+ }
+}
+function fir(x,y,s=1){
+ oval(x,y,7,2,'#44845b')
+ box(x-1,y-6,3,7,'#73492c')
+ for(let i=0;i<3;i++){
+  const top=y-(22-i*5)*s
+  for(let j=0;j<10*s;j++){
+   const r=Math.floor(j*.65)
+   box(x-r,top+j,2*r+1,1,'#145348')
+   box(x-r,top+j,r+1,1,i===0?'#5db65b':'#29845a')
+  }
+ }
+}
+function cabin(x,y){
+ oval(x,y,21,4,'#528849')
+ box(x-16,y-17,33,18,'#713d2a')
+ for(let j=0;j<5;j++)box(x-15,y-15+3*j,31,2,'#bf7541')
+ box(x+8,y-29,5,10,'#62362e')
+ for(let i=0;i<14;i++){
+  box(x-7-i,y-28+i,15+i*2,1,'#74312d')
+  box(x-7-i,y-28+i,12+i*2,1,i%4?'#dc5432':'#ff9f41')
+ }
+ box(x-4,y-11,8,12,'#4d332c')
+ for(const k of [-13,7])box(x+k,y-10,6,6,'#ffe17b')
+}
+function tent(x,y){
+ oval(x,y,16,3,'#477e49')
+ for(let i=0;i<17;i++){
+  const r=Math.floor(i*.72)
+  box(x-r,y-16+i,2*r+9,1,'#ce5e2b')
+  box(x-r,y-16+i,2*r+1,1,'#ffce54')
+  if(i>6)box(x-r+4,y-16+i,r-3,1,'#69382a')
+ }
+}
+const stops=[[45,157],[128,130],[73,72],[155,36],[228,91],[244,164],[331,135],[387,72],[440,35]]
+function landscape(){
+ box(0,0,480,202,'#86bc59')
+ for(let i=0;i<75;i++)oval(rand()*480,rand()*202,12+rand()*37,4+Math.floor(rand()*11),rand()<.5?'#93c961':'#78b85a')
+ for(let i=0;i<2100;i++)box(rand()*480,rand()*202,rand()*2+1,1,['#70a54e','#c5df68','#579d57','#ffed91'][i%4])
+ for(let y=0;y<202;y++){
+  const x=300+Math.sin(y/31)*28
+  for(const [r,c] of [[18,'#d3d56d'],[14,'#a8e6ad'],[12,'#3abfc3'],[9,'#269eb9']])box(x-r,y,2*r,1,c)
+  if(y%4===0)box(x-10+rand()*13,y,6,1,'#95eee0')
+ }
+ for(const [r,c] of [[0,'#e3d576'],[4,'#90e3bc'],[7,'#33bcbe'],[13,'#1c9eb5']])oval(445,175,75-r,47-r,c)
+ for(let i=0;i<65;i++)box(398+rand()*82,148+rand()*51,rand()*7+2,1,'#87e4dc')
+ for(let i=1;i<stops.length;i++){
+  const [a,b]=stops[i-1],[x,y]=stops[i]
+  for(let step=0;step<=100;step++){
+   const t=step/100
+   oval(a+(x-a)*t+6*Math.sin(t*6),b+(y-b)*t+5*Math.sin(t*4),5,4,'#f2d083')
+  }
+ }
+ for(let i=0;i<14;i++){box(250+i*4,141,4,14,'#74422d');box(250+i*4,141,3,12,'#cd8a48')}
+ for(let i=0;i<13;i++){box(383+i*3,166,3,10,'#7a412e');box(383+i*3,166,2,9,'#efab60')}
+ for(const [x,y,n] of [[4,12,12],[16,57,5],[5,113,4],[87,22,4],[195,15,8],[141,97,5],[166,167,4],[78,192,7],[1,199,6],[320,31,10],[335,89,4],[434,113,5],[310,194,5],[462,14,3]]){
+  for(let i=0;i<n;i++)fir(x+i*11,y+rand()*15,.75+rand()*.6)
+ }
+ cabin(40,40);cabin(184,64);cabin(364,130)
+ tent(93,148);tent(266,58);tent(207,152);tent(418,109)
+ for(let i=0;i<3;i++){box(420+i*4,168,7,3,'#9e4728');box(422+i*4,166,3,2,'#ffdf79')}
+}
+function scout(n){
+ const c=$('mascot').getContext('2d')
+ const art=[
+ '       ggggg','      ggggggg','     gggyygggg','   ddddddddddddd',
+ '    wwwkkkkwww','   wwkkkwwkkkww','   wkkkwkkwkkkw','   wkkkwkkwkkkw',
+ '   wwwwyyyywwww','   kwwwyywwwwwk','    kwwwwwwwwk','   ggggyyyygggg',
+ '  kggcggyygggggk','  kgggcggggggggk','  kggggcgggggggk','  kgggggcggggggk',
+ '   ggggggcggggg','    ggggggcggg','    dddddddddd','    dddd  dddd','   yyyyy  yyyyy']
+ const pal={g:'#69ae65',d:'#282c33',w:'#fff7e0',y:'#ffba41',k:'#102329',c:'#b05432'}
+ c.clearRect(0,0,20,22)
+ art.forEach((line,y)=>[...line].forEach((v,x)=>{if(pal[v]){c.fillStyle=pal[v];c.fillRect(x,y,1,1)}}))
+ for(let i=0;i<n;i++){c.fillStyle=['#ffd043','#92ffdc','#ff8067'][i%3];c.fillRect(5+i,11+Math.floor(i*.78),2,1)}
+}
+let _audio = null, _muted = false;
+function _unlockSound() {
+  try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
+}
+function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, osc = _audio.createOscillator(), gain = _audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(gain).connect(_audio.destination);
+  osc.start(t);
+  osc.stop(t + seconds);
+}
+const missions=[
+ ['Mouse Meadow','Mouse Master'],
+ ['Folder Forest','Folder Finder'],
+ ['Copy Creek','Copy Pro'],
+ ['Search Summit','Search Scout'],
+ ['Photo Falls','Screenshot Scout'],
+ ['Browser Bend','Web Explorer'],
+ ['Shortcut Lodge','Shortcut Specialist'],
+ ['Penguin Pass','Linux Ranger'],
+ ['Terminal Peak','Terminal Trailblazer']
+]
+let earned,index,complete,tip,handleKey
+const work=$('work'),panel=$('panel')
+function message(t){$('note').textContent=t}
+function element(tag,text,parent=work){
+ const el=document.createElement(tag)
+ el.textContent=text
+ parent.append(el)
+ return el
+}
+function button(title,action,parent=work){
+ const el=element('button',title,parent)
+ el.onclick=action
+ return el
+}
+function task(text,hint){
+ leaveStep()
+ stopMotion()
+ panel.classList.remove('meadow')
+ $('trail').hidden=true
+ work.replaceChildren()
+ $('task').textContent=text
+ tip=hint
+ handleKey=null
+ message('')
+}
+function input(label,action){
+ const form=element('form','')
+ const field=element('input','',form)
+ field.placeholder=label
+ field.setAttribute('aria-label',label)
+ field.autocomplete='off'
+ element('button','Enter',form).className='gold'
+ form.onsubmit=e=>{e.preventDefault();action(field.value.trim())}
+ field.focus()
+ return field
+}
+const storageKey=()=>'bytescouts.v1.'+$('player').value
+function load(){
+ loadLights()
+ readJourney()
+ try{
+  const data=JSON.parse(localStorage.getItem(storageKey())||'[]')
+  earned=new Set(missions.map((_,i)=>i).filter(i=>data.includes(i)))
+ }catch{earned=new Set();$('storage').textContent='Local saves unavailable. Keep this window open to play.'}
+ refresh()
+}
+function token(i,parent){
+ const t=element('span',earned.has(i)?'✓':String(i+1),parent)
+ t.className='token'+(earned.has(i)?' done':'')
+ t.title=missions[i][1]
+}
+function refresh(){
+ ScoutOS.updateSummary()
+ const n=earned.size
+ const next=nextRegion()
+ scout(n)
+ $('tokens').replaceChildren()
+ missions.forEach(([title],i)=>{
+  const pin=$('pin'+i)
+  pin.className='pin'+(finished(i)?' done':next===i?' current':'')
+  pin.firstChild.textContent=finished(i)?'✓':String(i+1)
+  token(i,$('tokens'))
+  pin.title=progress[i].size+' / '+regionLength(i)+' complete'
+  pin.style.setProperty('--lit',(progress[i].size/regionLength(i)*100)+'%')
+ })
+ $('intro').textContent=next<0?'You earned every badge, Master Byte Scout! Print your certificate.':
+  (n?'Keep exploring, ':'Welcome to camp, ')+$('player').value+'! '+(n?'Your next badge is '+missions[next][1]+'.':'Pick a trail stop or start at Mouse Meadow.')
+ $('go').textContent=next<0?'Certificate':'Go to '+missions[next][0]+' →'
+ $('go').onclick=()=>next<0?card():openMission(next)
+ if(next>0)$('intro').textContent=course[next].guide+' needs your help at '+missions[next][0]+'. '+progress[next].size+' of '+regionLength(next)+' challenges complete.'
+ if(lights.size<8){
+  $('intro').textContent='A storm knocked out the camp lights! Help me relight Mouse Meadow. '+lights.size+' of 8 lanterns lit.'
+  $('go').textContent=lights.size?'Continue Mouse Meadow':'Start Mouse Meadow →'
+  $('go').onclick=()=>openMission(0)
+ }
+ $('total').textContent=rank()+' · '+lessonCount()+'/83 · '+lessonCount()*10+' XP'
+}
+function openMission(i){
+ _unlockSound()
+ index=i
+ complete=false
+ if(!panel.open)panel.showModal()
+ regionMap()
+}
+function win(){
+ if(complete)return
+ complete=true
+ earned.add(index)
+ try{localStorage.setItem(storageKey(),JSON.stringify([...earned]))}
+ catch{$('storage').textContent='Storage unavailable. These badges last until you reload.'}
+ refresh()
+ sound(440,.42,'triangle',1100)
+ $('name').textContent='✓ '+missions[index][1]
+ $('label').textContent='Badge earned · '+earned.size+' of 9'
+ task('Well done, '+$('player').value+'! Your badge is on the sash.','')
+ $('help').hidden=$('restart').hidden=true
+ const next=nextRegion()
+ button(next<0?'Get your certificate':'Next · '+missions[next][0],()=>next<0?card():openMission(next)).className='gold'
+ button('Play again',()=>openMission(index))
+}
+function card(){
+ if(!panel.open)panel.showModal()
+ const graduate=earned.size===9
+ $('label').textContent='Byte Scouts · Omarchy Computer Club'
+ $('name').textContent=$('player').value+' · '+(graduate?'Master Byte Scout':'Scout membership card')
+ task('Your badges belong to this local browser profile.','')
+ $('help').hidden=$('restart').hidden=true
+ const stats=ScoutOS.achievements()
+ if(stats.mastered===12)element('h3','Certified Byte Scout · All 12 skills mastered')
+ element('p',stats.rescues+'/12 rescues · '+stats.rangers+'/4 Ranger Missions · '+stats.mastered+'/12 Trail Master skills')
+ element('p',lessonCount()+'/83 lessons · '+lessonCount()*10+' XP · '+rank())
+ if(graduate&&lessonCount()<83)element('p','Original camp graduate · Expanded trail progress shown above.')
+ element('h3',graduate?'Certificate of achievement · All nine trails completed':earned.size+' / 9 badges earned')
+ const sash=element('div','')
+ sash.id='sash'
+ missions.forEach(([,name],i)=>{
+  const badge=element('div','',sash)
+  token(i,badge)
+  badge.append(name)
+ })
+ button(graduate?'Print certificate':'Print card',()=>window.print())
+}
+function photoScene(parent){
+ const scene=element('div','',parent)
+ scene.id='photo'
+ const view=element('canvas','',scene)
+ view.width=160;view.height=80
+ const c=view.getContext('2d')
+ c.imageSmoothingEnabled=false
+ c.drawImage($('land'),160,100,160,80,0,0,160,80)
+ c.drawImage($('land'),24,10,36,33,105,20,36,33)
+ return scene
+}
+function photoExercise(parent,target,correct,wrong){
+ const scene=photoScene(parent)
+ const crop=element('div','',scene)
+ crop.id='crop'
+ let start
+ function point(e){
+  const r=scene.getBoundingClientRect()
+  return [(e.clientX-r.left)*160/r.width,(e.clientY-r.top)*80/r.height]
+ }
+ scene.onpointerdown=e=>{start=point(e);scene.setPointerCapture(e.pointerId)}
+ scene.onpointercancel=()=>{start=null}
+ scene.onpointermove=scene.onpointerup=e=>{
+  if(!start)return
+  const [x,y]=point(e),l=Math.min(x,start[0]),t=Math.min(y,start[1]),r=Math.max(x,start[0]),b=Math.max(y,start[1])
+  Object.assign(crop.style,{left:l/1.6+'%',top:t/.8+'%',width:(r-l)/1.6+'%',height:(b-t)/.8+'%'})
+  if(e.type==='pointerup'){
+   start=null
+   const ok=target==='tent'?l<=36&&t<=37&&r>=65&&b>=52&&r<105:l>67&&l<=106&&t<=14&&r>=139&&b>=42
+   if(ok)correct()
+   else wrong('Include the whole '+target+' and leave the other building out.')
+  }
+ }
+}
+landscape()
+missions.forEach(([title],i)=>{
+ const pin=button('',()=>openMission(i),$('atlas'))
+ pin.id='pin'+i
+ pin.style.left=stops[i][0]/4.8+'%'
+ pin.style.top=stops[i][1]/2.02+'%'
+ element('span','',pin)
+ element('strong',title,pin)
+})
+$('trail').onclick=regionMap
+$('journal').onclick=journal
+$('peak').onclick=()=>openMission(8)
+$('adventure').onclick=()=>{_unlockSound();ScoutOS.start('adventure')}
+for(const kind of ['scout','ranger'])$(kind).onclick=()=>{_unlockSound();ScoutOS.start(kind)}
+$('freeplay').onclick=()=>{_unlockSound();ScoutOS.start('free')}
+$('book').onclick=()=>ScoutOS.start('book')
+$('academy').onclick=()=>{
+ panel.showModal()
+ task('Choose any trail. Only the rescue at the end of each trail needs its earlier lessons.','')
+ $('label').textContent='Academy · '+lessonCount()+'/83'
+ $('name').textContent='Choose a trail'
+ $('help').hidden=$('restart').hidden=true
+ for(const [i,[title]] of missions.entries())button(title+' · '+progress[i].size+'/'+regionLength(i),()=>openMission(i))
+}
+panel.onclose=()=>{if(!panel.open){stopMotion();leaveStep()}}
+if('speechSynthesis' in window){
+ function localVoice(){return speechSynthesis.getVoices().find(v=>v.localService&&/^en/i.test(v.lang))}
+ function voices(){$('read').hidden=!localVoice()}
+ speechSynthesis.onvoiceschanged=voices
+ voices()
+ $('read').onclick=()=>{
+  const voice=localVoice()
+  if(!voice)return
+  speechSynthesis.cancel()
+  const text=[$('name'),$('task'),...work.querySelectorAll('.brief p, .coach')].map(e=>e.textContent).join('. ')
+  const say=new SpeechSynthesisUtterance(text)
+  say.voice=voice
+  say.rate=.88
+  speechSynthesis.speak(say)
+ }
+}
+$('close').onclick=()=>panel.close()
+$('player').onchange=load
+$('card').onclick=card
+$('help').onclick=()=>message(tip)
+$('restart').onclick=()=>openMission(index)
+$('mute').onclick=()=>{_muted=!_muted;$('mute').textContent=_muted?'Sound off':'Sound on'}
+document.addEventListener('keydown',e=>{if(panel.open&&handleKey)handleKey(e)},true)
+function welcome(){
+ $('pipHello').getContext('2d').drawImage($('mascot'),0,0)
+ $('welcomeScout').textContent='Playing as '+$('player').value
+ $('welcome').showModal()
+}
+function choosePath(action){
+ $('welcome').close()
+ try{localStorage.setItem('bytescouts.welcome','yes')}catch{}
+ action()
+}
+$('welcomeAgain').onclick=welcome
+$('seeMap').onclick=()=>choosePath(()=>{})
+$('welcome').oncancel=()=>choosePath(()=>{})
+$('firstClicks').onclick=()=>choosePath(()=>{
+ openMission(0)
+ const next=lessons.findIndex((_,i)=>!lights.has(i))
+ learn(next<0?0:next)
+})
+$('firstAdventure').onclick=()=>choosePath(()=>$('adventure').click())
+$('firstChallenge').onclick=()=>choosePath(()=>$('scout').click())
+load()
+try{
+ if(!localStorage.getItem('bytescouts.welcome')&&!lessonCount()&&!localStorage.getItem('bytescouts.os.1.Fox'))welcome()
+}catch{welcome()}
+</script>
+</html>

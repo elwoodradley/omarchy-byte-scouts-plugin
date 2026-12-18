@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.elwoodradley.byte-scouts",
+  "name": "Byte Scouts",
+  "version": "1.0.0",
+  "license": "MIT",
+  "author": "elwoodradley",
+  "description": "Learn Omarchy in 83 offline lessons, then solve puzzles and Ranger Missions on a practice desktop.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {"barWidget": "BarWidget.qml"},
+  "barWidget": {
+    "displayName": "Byte Scouts",
+    "description": "Open Omarchy Computer Club",
+    "category": "Kids",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

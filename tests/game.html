@@ -1,0 +1,174 @@
+<!doctype html>
+<meta charset="utf-8">
+<pre id="report">Running</pre>
+<iframe width="900" height="720" src="../game/index.html"></iframe>
+<script src="../game/course.js"></script>
+<script>
+const frame=document.querySelector('iframe')
+frame.onload=async()=>{
+ const w=frame.contentWindow,d=w.document
+ const el=id=>d.getElementById(id)
+ const assert=(value,name)=>{if(!value)throw Error(name)}
+ function click(title){
+  const b=[...el('work').querySelectorAll('button')].find(b=>b.textContent.startsWith(title))
+  assert(b,title)
+  b.click()
+ }
+ function input(value,submit=true){
+  const field=el('work').querySelector('input')
+  field.value=value
+  field.dispatchEvent(new Event('input'))
+  if(submit)field.form.requestSubmit()
+ }
+ function start(i){el('pin'+i).click()}
+ function finish(i){
+  assert(el('label').textContent.includes('Badge earned'),i+' reward')
+  el('close').click()
+ }
+ try{
+  // Keep test badges separate even if using an existing browser profile.
+  const mock=new Map()
+  Object.defineProperty(w,'localStorage',{value:{getItem:k=>mock.get(k),setItem:(k,v)=>mock.set(k,v)}})
+  w.load()
+  if(!el('welcome').open)el('welcomeAgain').click()
+  el('firstClicks').click()
+  assert(el('name').textContent.includes('hover'),'first clicks')
+  el('close').click()
+  start(0)
+  el('lessons').lastChild.click()
+  assert(el('note').textContent.includes('seven'),'locked rescue')
+  async function perform(k){
+   const b=d.querySelector('[data-goal]')
+   if(k===0){
+    b.dispatchEvent(new PointerEvent('pointerenter'))
+    await new Promise(resolve=>setTimeout(resolve,720))
+   }
+   if(k===1)b.click()
+   if(k===2)b.dispatchEvent(new MouseEvent('dblclick'))
+   if(k===3){b.dispatchEvent(new MouseEvent('contextmenu'));click('Inspect')}
+   if(k===4){
+    b.setPointerCapture=()=>{}
+    const r=d.querySelector('.drop').getBoundingClientRect()
+    b.dispatchEvent(new PointerEvent('pointerdown'))
+    b.dispatchEvent(new PointerEvent('pointerup',{clientX:r.left+2,clientY:r.top+2}))
+   }
+   if(k===5){b.parentNode.scrollTop=500;b.click()}
+   if(k===6){
+    const phrase=d.querySelector('.phrase')
+    const text=phrase.firstChild
+    w.getSelection().setBaseAndExtent(text,7,text,11)
+    phrase.dispatchEvent(new PointerEvent('pointerup'))
+    click('Check selection')
+   }
+  }
+  for(let i=0;i<8;i++){
+   el('lessons').children[i].click()
+   click('Watch Pip')
+   assert(el('demo'),'demo')
+   click('Practice')
+   for(let pass=0;pass<2;pass++){
+    if(pass)click('Start challenge')
+    for(const k of i===7?[2,3,4]:[i])await perform(k)
+   }
+   if(i!==7)el('trail').click()
+  }
+  finish(0)
+  w.load()
+  assert(el('total').textContent.includes('8/83'),'new badge')
+  start(0)
+  assert(d.querySelectorAll('#lessons .lit').length===8,'saved lights')
+  el('close').click()
+
+  // Use the public lesson data as a playthrough script.
+  const units=course
+  function performAction(step){
+   const {kind,answer}=step
+   function exact(t){
+    const b=[...d.querySelectorAll('.exercise button')].find(el=>el.textContent===t)
+    assert(b,'missing option '+t)
+    b.click()
+   }
+   if(kind==='pick')exact(answer)
+   if(kind==='order'||kind==='multi'){
+    answer.forEach(exact)
+    if(kind==='multi')exact('Check selection')
+   }
+   if(kind==='filter'){input(answer.slice(0,3),false);exact(answer)}
+   if(kind==='write'||kind==='shell'){
+    if(kind==='shell'){
+     input('not a command')
+     assert(el('note').textContent.length,'wrong command')
+    }
+    input(answer)
+   }
+   if(kind==='keys'){
+    const target=d.querySelector('.keypad')
+    target.dispatchEvent(new KeyboardEvent('keydown',{key:answer.split('+').at(-1),ctrlKey:answer.includes('Ctrl'),shiftKey:answer.includes('Shift'),bubbles:true,cancelable:true}))
+   }
+   if(kind==='crop'){
+    const photo=el('photo'),r=photo.getBoundingClientRect()
+    photo.setPointerCapture=()=>{}
+    const a=answer==='tent'?[24,20,78,65]:[90,5,150,55]
+    for(const [type,x,y] of [['pointerdown',a[0],a[1]],['pointerup',a[2],a[3]]])
+     photo.dispatchEvent(new PointerEvent(type,{clientX:r.x+x*r.width/160,clientY:r.y+y*r.height/80}))
+   }
+   if(kind==='keys'||kind==='shell')click('Continue')
+  }
+  for(let i=1;i<9;i++){
+   start(i)
+   for(const [n,u] of units[i].units.entries()){
+    el('lessons').children[n].click()
+    click('Watch the demo')
+    click('Practice')
+    for(const step of u.practice)performAction(step)
+    click('Start challenge')
+    for(const step of u.challenge)performAction(step)
+    if(n<units[i].units.length-1)el('trail').click()
+   }
+   finish(i)
+   w.load()
+  }
+  assert(el('total').textContent.includes('83/83'),'all trails')
+  start(8);el('lessons').children[0].click();click('Watch');click('Practice')
+  input('pwd');click('Continue');click('Start challenge');input('pwd');click('Continue');click('Directory')
+  assert(el('total').textContent.includes('830 XP'),'no replay farming')
+  el('close').click()
+  start(8)
+  click('Practice terminal')
+  input('pwd');input('cd Camp');input('cat note.txt')
+  assert(el('terminal').textContent.includes('Amber'),'practice terminal')
+  input('pwd; echo unexpected')
+  assert(el('note').textContent.includes('Try help'),'literal commands only')
+  el('trail').click()
+  click('Campfire recall')
+  for(let i=0;i<7;i++){
+   const goal=el('task').textContent
+   const cards=[['pwd','Print Working Directory','standing'],['ls','List','names'],['cd','Change Directory','Walk'],['cat','Concatenate','two files'],['mkdir','Make Directory','empty'],['cp','Copy','spare'],['mv','Move','Rename']]
+   const card=cards.find(c=>goal.includes('“'+c[0]+'”')||goal.includes(c[2]))
+   const value=card[i%2===0?1:0]
+   const option=[...el('work').querySelectorAll('button')].find(b=>b.textContent===value)
+   option.click()
+   click(i===6?'Finish recall':'Next card')
+  }
+  el('close').click()
+  const room=w.trainingRoom('Camp')
+  assert(room.run('pwd')==='/home/scout/Camp','working directory')
+  assert(!room.run('ls').includes('.signal')&&room.run('ls -a').includes('.signal'),'hidden files')
+  room.run('cp flag.txt copy.txt')
+  room.run('mv copy.txt new.txt')
+  assert(room.run('cat new.txt flag.txt')==='The flag is gold.\nThe flag is gold.','concatenate and copy')
+  room.run('mkdir Pack');room.run('cd Pack')
+  assert(room.run('pwd')==='/home/scout/Camp/Pack','made folder')
+  el('player').value='Bat'; w.load()
+  assert(el('total').textContent.includes('0/83'),'separate profiles')
+  mock.set('bytescouts.v1.Bat','[0,1,2,3,4,5,6,7,8]')
+  w.load()
+  assert(d.querySelectorAll('#tokens .done').length===9&&el('go').textContent.includes('Start Mouse'),'legacy badges')
+  el('player').value='Fox';w.load()
+  assert(d.querySelectorAll('#tokens .done').length===9,'reload')
+  el('card').click()
+  assert(el('name').textContent.includes('Master Byte Scout'),'certificate')
+  document.querySelector('pre').textContent='PASS 83 lessons, retries, separate profiles and certificate'
+ }catch(e){document.querySelector('pre').textContent='FAIL '+el('name').textContent+' / '+el('task').textContent+' / '+e+' '+e.stack}
+}
+</script>
